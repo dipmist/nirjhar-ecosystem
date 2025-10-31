@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Nirjhar Ecosystem</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        form { display: grid; grid-template-columns: 120px 1fr; gap: 15px; align-items: center; }
+        h1 { color: #333; }
+        label { font-weight: 600; }
+        input, select, button { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        button { grid-column: 2 / 3; background-color: #007bff; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #0056b3; }
+        #message { margin-top: 20px; font-weight: bold; font-size: 16px; padding: 10px; border-radius: 4px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Register New User</h1>
+        <p>This form registers all users (Students, Teachers, etc.)</p>
+        
+        <form id="user-form">
+            <label for="fullName">Full Name:</label>
+            <input type="text" id="fullName">
+            
+            <label for="phone">Phone:</label>
+            <input type.tel="tel" id="phone">
+            
+            <label for="email">Email:</label>
+            <input type="email" id="email">
+
+            <hr style="grid-column: 1 / -1; border: 0; border-top: 1px solid #eee;">
+
+            <label for="username">Username:</label>
+            <input type="text" id="username" required>
+            
+            <label for="password">Password:</label>
+            <input type="password" id="password" required>
+            
+            <label for="role">User Role:</label>
+            <select id="role" required>
+                <option value="">--Select a role--</option>
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="counselor">Counselor (Overseas)</option>
+                <option value="admin">Admin</option>
+            </select>
+            
+            <label></label>
+            <button type="submit">Save New User</button>
+        </form>
+        
+        <div id="message"></div>
+    </div>
+
+    <script>
+        // This script runs inside your Electron window
+        document.getElementById('user-form').addEventListener('submit', async (e) => {
+            e.preventDefault(); 
+            
+            const data = {
+                fullName: document.getElementById('fullName').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                role: document.getElementById('role').value
+            };
+            
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = ''; 
+            messageDiv.className = '';
+            
+            try {
+                // This sends the data to your server.js API
+                const response = await fetch('http://localhost:3001/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    messageDiv.textContent = result.success;
+                    messageDiv.className = 'success';
+                    document.getElementById('user-form').reset(); 
+                } else {
+                    messageDiv.textContent = 'Error: ' + result.error;
+                    messageDiv.className = 'error';
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                messageDiv.textContent = 'Error: Could not connect to API.';
+                messageDiv.className = 'error';
+            }
+        });
+    </script>
+</body>
+</html>
